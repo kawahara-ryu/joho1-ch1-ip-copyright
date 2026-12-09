@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知財鑑定ラボ 〜パクリ猫の違法コピー鑑定所＆CCライセンス工房〜（情報I 第1章体験型）</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700;900&family=JetBrains+Mono:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./lego-suite.css">
+    <link rel="stylesheet" href="./style.css?v=ip_puzzle_4.0">
+</head>
+
+<body>
+    <!-- アーケード筐体トップヘッダー -->
+    <header class="lab-header">
+        <div class="lab-brand">
+            <span class="lab-logo-icon" aria-hidden="true">🫧</span>
+            <div class="brand-titles">
+                <span class="brand-sub">ARCADE PUZZLE LAB // 高校情報I 第1章 (p.12〜p.17)</span>
+                <span class="brand-main">知財鑑定ラボ 〜パクリ猫の違法コピー鑑定所＆CCバブル工房〜</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button type="button" id="btn-suite-mock" class="btn-hdr btn-tora">📋 共通テスト演習</button>
+            <button type="button" id="btn-suite-hub" class="btn-hdr btn-tora">🔥 特訓＆推し</button>
+            <button type="button" id="btn-tora" class="btn-hdr btn-tora" onclick="openToraModal()">📘 虎の巻</button>
+            <button type="button" id="btn-bgm" class="btn-hdr btn-audio" onclick="toggleBgm()" aria-pressed="false">🎵
+                BGM: OFF</button>
+            <button type="button" id="btn-se" class="btn-hdr btn-audio is-on" onclick="toggleSe()"
+                aria-pressed="true">🔊 SE: ON</button>
+            <button type="button" id="btn-home" class="btn-hdr btn-tora" onclick="goToStage(0)">🏠 表紙</button>
+        </div>
+    </header>
+
+    <!-- パズルボブル／マジカルドロップ風 アーケードスコア＆連鎖HUD -->
+    <div class="arcade-hud-bar" id="arcade-puzzle-hud">
+        <div class="arcade-hud-inner">
+            <div class="hud-stat hud-score">
+                <span class="hud-lbl">1P SCORE</span>
+                <span class="hud-val" id="hud-score-val">000000</span>
+            </div>
+            <div class="hud-stat hud-chain">
+                <span class="hud-lbl">CHAIN</span>
+                <span class="hud-val" id="hud-chain-val">0 CHAIN</span>
+            </div>
+            <div class="hud-stat hud-clear">
+                <span class="hud-lbl">CLEAR</span>
+                <span class="hud-val" id="hud-clear-val">0 / 6</span>
+            </div>
+            <div class="hud-stat hud-credit">
+                <span class="hud-lbl">CREDIT</span>
+                <span class="hud-val">99</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ブース進行ナビゲーションバー（全6ステージ：体験5ラボ＋昇進試験8問） -->
+    <nav class="booth-nav" aria-label="ステージ選択">
+        <div class="nav-track">
+            <button type="button" class="nav-step active" id="nav-step-1" onclick="jumpToStage(1)">
+                <span class="step-num">ROUND 1</span>
+                <span class="step-label">🫧 4大産業財産権</span>
+            </button>
+            <button type="button" class="nav-step" id="nav-step-2" onclick="jumpToStage(2)">
+                <span class="step-num">ROUND 2</span>
+                <span class="step-label">⚖️ 引用＆私的使用</span>
+            </button>
+            <button type="button" class="nav-step" id="nav-step-3" onclick="jumpToStage(3)">
+                <span class="step-num">ROUND 3</span>
+                <span class="step-label">🎨 CCバブル工房</span>
+            </button>
+            <button type="button" class="nav-step" id="nav-step-4" onclick="jumpToStage(4)">
+                <span class="step-num">ROUND 4</span>
+                <span class="step-label">⏳ 没後70年＆隣接権</span>
+            </button>
+            <button type="button" class="nav-step" id="nav-step-5" onclick="jumpToStage(5)">
+                <span class="step-num">ROUND 5</span>
+                <span class="step-label">🤖 生成AIと著作権</span>
+            </button>
+            <button type="button" class="nav-step" id="nav-step-6" onclick="jumpToStage(6)">
+                <span class="step-num">FINAL BOSS</span>
+                <span class="step-label">🎓 知財昇進試験8問</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- キャラ小窓＆バブル連鎖リアクション帯（プレイ中常設） -->
+    <div class="puzzle-reaction-strip hidden" id="puzzle-reaction-bar">
+        <div class="reaction-inner">
+            <div class="reaction-avatar-box">
+                <span class="reaction-face" id="reaction-face">🐱</span>
+                <span class="reaction-role">パクリ猫</span>
+            </div>
+            <div class="reaction-speech-box">
+                <span class="reaction-badge" id="reaction-badge">READY!</span>
+                <p class="reaction-text" id="reaction-text">「100円も入れてないのに知財パズルさせられてるニャ…早く連鎖して定時退勤したいニャ…」</p>
+            </div>
+            <div class="reaction-bubbles" aria-hidden="true">
+                <span class="mini-orb orb-pink" id="orb-1"></span>
+                <span class="mini-orb orb-cyan" id="orb-2"></span>
+                <span class="mini-orb orb-yellow" id="orb-3"></span>
+                <span class="mini-orb orb-green" id="orb-4"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- フローティング連鎖コールアウト -->
+    <div id="chain-callout" class="chain-callout" aria-live="polite"></div>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="lab-main">
+
+        <!-- 画面0: タイトル画面 -->
+        <section id="screen-title" class="screen active">
+            <div class="title-card arcade-cabinet-frame">
+                <div class="cabinet-top-marquee">
+                    <span class="marquee-pill">★ INSERT COIN: FREE ★</span>
+                    <span class="marquee-title">PUZZLE IP-LAB '94</span>
+                    <span class="marquee-pill">高校情報I・第1章 p.12〜17</span>
+                </div>
+                <div class="title-visual">
+                    <img src="./lab_professor.jpg" alt="知財鑑定士ニャンコ教授" class="hero-cat-img">
+                </div>
+                <h1 class="hero-title">知財鑑定ラボ</h1>
+                <p class="hero-sub">〜パクリ猫の違法コピー鑑定所＆CCバブル工房〜</p>
+                <p class="hero-desc">
+                    <strong>「4大産業財産権」「合法引用＆私的使用」「CCライセンス」「没後70年＆著作隣接権」「生成AIと著作権」</strong>の5大パズルラボ ＋
+                    <strong>昇進試験8問</strong>で知財バブルを全消し連鎖せよ！
+                </p>
+                <div class="bubble-legend-row" aria-hidden="true">
+                    <span class="legend-orb orb-pink">特許</span>
+                    <span class="legend-orb orb-cyan">実用</span>
+                    <span class="legend-orb orb-yellow">意匠</span>
+                    <span class="legend-orb orb-green">商標</span>
+                </div>
+                <div class="title-buttons">
+                    <button type="button" id="btn-start-game" class="btn-primary btn-large pulse-btn"
+                        onclick="startLab()">🕹️ GAME START！（鑑定ラボ開始）</button>
+                    <button type="button" class="btn-secondary btn-large" onclick="openToraModal()">📖
+                        虎の巻（全6タブ図鑑）</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 1: 4大産業財産権・解体仕分けバブルパズル -->
+        <section id="screen-stage1" class="screen">
+            <div class="stage-container arcade-cabinet-frame">
+                <div class="stage-header">
+                    <div class="stage-tag">ROUND 1 / 6 // 4色ドロップ仕分け</div>
+                    <h2 class="stage-title">🫧 4大産業財産権「ネコボットX」バブル仕分けパズル</h2>
+                    <p class="stage-desc">
+                        「ネコボットX」の4つの部品チップを選んで、下の4色バブル受付スロット（特許・実用新案・意匠・商標）へ仕分けよ！
+                    </p>
+                </div>
+
+                <div class="stage1-workspace">
+                    <div class="gadget-view-panel">
+                        <div class="gadget-header">
+                            <span class="spec-tag">TARGET SPEC</span>
+                            <h3>🐱 ネコボットX（出願モデル）</h3>
+                        </div>
+                        <div class="gadget-img-box">
+                            <img src="./lab_gadget.jpg" alt="ネコボットX" class="gadget-img">
+                            <div class="pin-hint pin-brain" title="頭脳：AI自動給餌プログラム">① AI給餌</div>
+                            <div class="pin-hint pin-ear" title="耳：ワンタッチ折りたたみ構造">② 耳構造</div>
+                            <div class="pin-hint pin-body" title="ボディ：流線型サイバー猫フォルム">③ 外観</div>
+                            <div class="pin-hint pin-logo" title="マーク：NEKO-TECH登録ロゴ">④ ロゴ</div>
+                        </div>
+                    </div>
+
+                    <div class="puzzle-panel">
+                        <div class="parts-pool-card">
+                            <h4>🫧 STEP 1：仕分け待ちの部品ドロップ（タップで選択）</h4>
+                            <div class="parts-list" id="parts-pool"></div>
+                        </div>
+                        <div class="slots-grid" id="slots-grid"></div>
+                    </div>
+                </div>
+
+                <div class="stage-footer">
+                    <div id="stage1-feedback" class="feedback-msg">部品ドロップをすべて正しい権利バブルへ入れて「判定」を押すニャ！</div>
+                    <button type="button" id="stage1-verify-btn" class="btn-action" onclick="verifyStage1()" disabled>💥
+                        4色バブル一斉鑑定！</button>
+                    <button type="button" id="stage1-next-btn" class="btn-success" onclick="goToStage(2)"
+                        style="display:none;">🎉 ROUND 2（引用＆私的使用）へ ▶</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 2: 引用スライダー実験室＆私的使用2択バブル判定 -->
+        <section id="screen-stage2" class="screen">
+            <div class="stage-container arcade-cabinet-frame">
+                <div class="stage-header">
+                    <div class="stage-tag">ROUND 2 / 6 // 引用＆30条・35条ジャッジ</div>
+                    <h2 class="stage-title">⚖️ 引用スライダー実験室 〜合法引用 vs パクリ大炎上〜</h2>
+                    <p class="stage-desc">
+                        著作権法第32条の引用要件をすべて揃えて鑑定せよ！下の<strong>私的使用＆学校利用（4ケース2択バブル）</strong>も全問ジャッジして連鎖ボーナスを狙おう！
+                    </p>
+                </div>
+
+                <div class="stage2-workspace">
+                    <div class="report-preview-panel">
+                        <div class="report-header">
+                            <span class="report-tag">📝 高校生猫の「情報社会レポート」</span>
+                            <div id="quote-legal-badge" class="legal-badge badge-warning">⚠️ 鑑定中...</div>
+                        </div>
+
+                        <div class="report-sheet">
+                            <h4 class="report-h4">「AIと著作権の未来についての考察」　猫山ミケ（高校1年）</h4>
+                            <div class="report-body" id="report-rendered-body"></div>
+                        </div>
+
+                        <div class="ratio-gauge-box">
+                            <div class="ratio-labels">
+                                <span class="lbl-own">自分の意見・考察: <strong id="val-own-pct">75%</strong>（主）</span>
+                                <span class="lbl-quote">他人の引用文: <strong id="val-quote-pct">25%</strong>（従）</span>
+                            </div>
+                            <div class="gauge-bar-track">
+                                <div id="gauge-bar-own" class="gauge-fill-own" style="width: 75%;"></div>
+                                <div id="gauge-bar-quote" class="gauge-fill-quote" style="width: 25%;"></div>
+                            </div>
+                            <p class="gauge-tip" id="gauge-tip-text">✅ 主従関係：自分の文章がメイン（主）、引用はあくまで補足（従）になっているニャ！</p>
+                        </div>
+                    </div>
+
+                    <div class="control-panel">
+                        <div class="ctrl-card">
+                            <h4>🎚️ ① 主従関係比率スライダー</h4>
+                            <p class="ctrl-desc">レポートに占める他人の引用文の割合を40%以下に保て！</p>
+                            <input type="range" id="slider-quote-ratio" min="10" max="90" value="25" step="5"
+                                oninput="onQuoteRatioChange(this.value)">
+                            <div class="slider-ticks">
+                                <span>10% 安全</span>
+                                <span>30% 適正</span>
+                                <span>50% 危険</span>
+                                <span>90% パクリ</span>
+                            </div>
+                        </div>
+
+                        <div class="ctrl-card">
+                            <h4>🔘 ② 引用の4大必須バブルスイッチ</h4>
+                            <p class="ctrl-desc">適法引用に必須の4条件をすべてONにせよ！</p>
+
+                            <label class="switch-row">
+                                <input type="checkbox" id="sw-quotes" onchange="onQuoteSwitchChange()">
+                                <span class="toggle-slider"></span>
+                                <div class="switch-text">
+                                    <strong>「カギ括弧」や枠で明瞭に区別</strong>
+                                    <small>自分の文章と引用文の境界を一目で区別</small>
+                                </div>
+                            </label>
+
+                            <label class="switch-row">
+                                <input type="checkbox" id="sw-source" onchange="onQuoteSwitchChange()">
+                                <span class="toggle-slider"></span>
+                                <div class="switch-text">
+                                    <strong>出所（出典）の明示</strong>
+                                    <small>著作者名・書名・発行年・URLなどを記載</small>
+                                </div>
+                            </label>
+
+                            <label class="switch-row">
+                                <input type="checkbox" id="sw-necessity" onchange="onQuoteSwitchChange()">
+                                <span class="toggle-slider"></span>
+                                <div class="switch-text">
+                                    <strong>引用の必然性</strong>
+                                    <small>単なる飾りではなく自説の論証に不可欠</small>
+                                </div>
+                            </label>
+
+                            <label class="switch-row">
+                                <input type="checkbox" id="sw-no-modify" onchange="onQuoteSwitchChange()">
+                                <span class="toggle-slider"></span>
+                                <div class="switch-text">
+                                    <strong>原文の改変禁止（同一性保持）</strong>
+                                    <small>著作者の意図を歪めず原文のまま引用</small>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 私的使用（30条）＆学校利用（35条）2択バブルジャッジ（能動クイズ強化！） -->
+                <div class="priv-use-panel">
+                    <div class="priv-header">
+                        <h4>🫧 【連鎖ボーナス特訓】私的使用（第30条）＆学校利用（第35条）2択バブル判定！</h4>
+                        <span class="priv-sub" id="priv-progress-badge">ジャッジ達成: 0 / 4</span>
+                    </div>
+                    <div class="priv-cases-grid">
+                        <div class="priv-case-card" id="priv-card-1">
+                            <div class="priv-top-row"><span class="priv-icon">📱</span><strong>①
+                                    友達の授業ノートを撮影して自分だけで復習</strong></div>
+                            <div class="priv-btn-row">
+                                <button type="button" class="priv-judge-btn btn-safe"
+                                    onclick="judgePrivCase(1, true)">🟢 合法</button>
+                                <button type="button" class="priv-judge-btn btn-out"
+                                    onclick="judgePrivCase(1, false)">🔴 違法</button>
+                            </div>
+                            <div class="priv-verdict" id="priv-res-1">どっちか判定しよう！</div>
+                        </div>
+                        <div class="priv-case-card" id="priv-card-2">
+                            <div class="priv-top-row"><span class="priv-icon">🔒</span><strong>②
+                                    クラスの鍵垢SNSに市販漫画の1コマを投稿</strong></div>
+                            <div class="priv-btn-row">
+                                <button type="button" class="priv-judge-btn btn-safe"
+                                    onclick="judgePrivCase(2, true)">🟢 合法</button>
+                                <button type="button" class="priv-judge-btn btn-out"
+                                    onclick="judgePrivCase(2, false)">🔴 違法</button>
+                            </div>
+                            <div class="priv-verdict" id="priv-res-2">どっちか判定しよう！</div>
+                        </div>
+                        <div class="priv-case-card" id="priv-card-3">
+                            <div class="priv-top-row"><span class="priv-icon">🏫</span><strong>③
+                                    情報の授業で先生が新聞記事コピーを配布</strong></div>
+                            <div class="priv-btn-row">
+                                <button type="button" class="priv-judge-btn btn-safe"
+                                    onclick="judgePrivCase(3, true)">🟢 合法</button>
+                                <button type="button" class="priv-judge-btn btn-out"
+                                    onclick="judgePrivCase(3, false)">🔴 違法</button>
+                            </div>
+                            <div class="priv-verdict" id="priv-res-3">どっちか判定しよう！</div>
+                        </div>
+                        <div class="priv-case-card" id="priv-card-4">
+                            <div class="priv-top-row"><span class="priv-icon">💰</span><strong>④
+                                    営利の学習塾で市販参考書を丸ごとコピー配布</strong></div>
+                            <div class="priv-btn-row">
+                                <button type="button" class="priv-judge-btn btn-safe"
+                                    onclick="judgePrivCase(4, true)">🟢 合法</button>
+                                <button type="button" class="priv-judge-btn btn-out"
+                                    onclick="judgePrivCase(4, false)">🔴 違法</button>
+                            </div>
+                            <div class="priv-verdict" id="priv-res-4">どっちか判定しよう！</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stage-footer">
+                    <div id="stage2-feedback" class="feedback-msg">スライダーと4スイッチを揃えて「適法引用」を最終鑑定するニャ！</div>
+                    <button type="button" id="stage2-verify-btn" class="btn-action" onclick="verifyStage2()">⚖️
+                        引用の合法性を最終鑑定！</button>
+                    <button type="button" id="stage2-next-btn" class="btn-success" onclick="goToStage(3)"
+                        style="display:none;">🎉 ROUND 3（CCバブル工房）へ ▶</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 3: CCライセンス合成工房＆論理矛盾検知 -->
+        <section id="screen-stage3" class="screen">
+            <div class="stage-container arcade-cabinet-frame">
+                <div class="stage-header">
+                    <div class="stage-tag">ROUND 3 / 6 // CCバブル合成＆判定</div>
+                    <h2 class="stage-title">🎨 CCバブル合成工房 〜矛盾破裂＆利用相談カウンター〜</h2>
+                    <p class="stage-desc">
+                        下の<strong>2つのミッション（STEP 1 ＆ STEP 2）</strong>を両方クリアして、CCライセンスのルールを完全連鎖させよう！
+                    </p>
+                </div>
+
+                <div class="stage-mission-bar">
+                    <div class="mission-pill" id="s3-mission-1">
+                        <span class="mission-icon">⬜</span>
+                        <span><strong>MISSION ①：</strong>STEP 1 で「ND（改変禁止）」と「SA（継承）」を両方押して矛盾バブルを破裂させよう！</span>
+                    </div>
+                    <div class="mission-pill" id="s3-mission-2">
+                        <span class="mission-icon">⬜</span>
+                        <span><strong>MISSION ②：</strong>STEP 2 の客猫相談を3問連続クリア！ (<span id="cc-score">0</span> / 3)</span>
+                    </div>
+                </div>
+
+                <div class="stage3-workspace">
+                    <div class="cc-builder-card" id="s3-step1-card">
+                        <div class="step-ribbon">STEP 1：4色CCバブル実験（ND と SA を両方押してみよう！）</div>
+                        <div class="cc-builder-header">
+                            <h4>🫧 CCバブル合成パッド（タップでON/OFF）</h4>
+                            <span class="cc-preview-text" id="cc-license-name">CC BY（表示のみ）</span>
+                        </div>
+                        <div class="cc-stamps-grid">
+                            <button type="button" class="cc-stamp-btn cc-orb-pink active" id="btn-cc-by"
+                                onclick="toggleCC('BY')">
+                                <span class="stamp-icon">👤</span>
+                                <div class="stamp-info">
+                                    <strong>BY（表示）</strong>
+                                    <small>原作者のクレジット表示必須</small>
+                                </div>
+                            </button>
+                            <button type="button" class="cc-stamp-btn cc-orb-cyan" id="btn-cc-nc"
+                                onclick="toggleCC('NC')">
+                                <span class="stamp-icon">💲❌</span>
+                                <div class="stamp-info">
+                                    <strong>NC（非営利）</strong>
+                                    <small>商用・広告収益など営利禁止</small>
+                                </div>
+                            </button>
+                            <button type="button" class="cc-stamp-btn cc-orb-yellow guide-glow" id="btn-cc-nd"
+                                onclick="toggleCC('ND')">
+                                <span class="stamp-icon">＝</span>
+                                <div class="stamp-info">
+                                    <strong>ND（改変禁止）</strong>
+                                    <small>改変・トリミング・アレンジ禁止</small>
+                                </div>
+                            </button>
+                            <button type="button" class="cc-stamp-btn cc-orb-green guide-glow" id="btn-cc-sa"
+                                onclick="toggleCC('SA')">
+                                <span class="stamp-icon">🔄</span>
+                                <div class="stamp-info">
+                                    <strong>SA（継承）</strong>
+                                    <small>改変作にも同じライセンスを適用</small>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- 全6種＋CC0 リアルタイム図鑑バー -->
+                        <div class="cc-spectrum-bar" id="cc-spectrum-bar">
+                            <span class="spec-pill" data-cc="CC 0">CC0</span>
+                            <span class="spec-pill active" data-cc="CC BY">BY</span>
+                            <span class="spec-pill" data-cc="CC BY SA">BY-SA</span>
+                            <span class="spec-pill" data-cc="CC BY ND">BY-ND</span>
+                            <span class="spec-pill" data-cc="CC BY NC">BY-NC</span>
+                            <span class="spec-pill" data-cc="CC BY NC SA">BY-NC-SA</span>
+                            <span class="spec-pill" data-cc="CC BY NC ND">BY-NC-ND</span>
+                        </div>
+
+                        <div id="cc-conflict-alert" class="conflict-alert-box" style="display:none;">
+                            <span class="conflict-icon">💥</span>
+                            <div class="conflict-text">
+                                <strong>【MISSION ① 達成！矛盾バブル破裂！】「ND（改変禁止）」と「SA（継承）」は共存不可ニャ！</strong><br>
+                                <small>改変を禁止しているのに「改変作へ同じ条件を継承」は矛盾するため、『CC BY-ND-SA』は世界に存在しないニャ！</small>
+                            </div>
+                        </div>
+
+                        <div class="cc-summary-box" id="cc-summary-desc">
+                            【現在のルール】作品のクレジット（作者名）を表示すれば、営利目的でも改変でも自由に使えるニャ！
+                        </div>
+                    </div>
+
+                    <div class="cc-customer-card" id="s3-step2-card">
+                        <div class="step-ribbon step-ribbon-gold">STEP 2：客猫の「持ち込みライセンス札」を見て許可 / 却下を判定！（全3問）</div>
+                        <div class="customer-header">
+                            <span class="customer-badge">🐱 相談カウンター <strong id="cc-case-counter">相談 1 /
+                                    3</strong></span>
+                            <span class="customer-progress" id="cc-case-status">指定ライセンスと要望を照合せよ！</span>
+                        </div>
+
+                        <div class="cc-fixed-license-box" id="cc-fixed-license-box">
+                            <div class="cc-fixed-label">📄 この客猫が持ち込んだ素材の指定ライセンス</div>
+                            <div class="cc-fixed-main">
+                                <span class="cc-fixed-badge" id="cc-case-license">CC BY-NC</span>
+                                <span class="cc-fixed-meaning" id="cc-case-meaning">👤 BY（作者表示必須） ＋ 💲❌
+                                    NC（営利利用禁止）</span>
+                            </div>
+                        </div>
+
+                        <div class="customer-bubble-wrap">
+                            <div class="customer-avatar">🐱💬</div>
+                            <div class="customer-speech" id="customer-dialogue"></div>
+                        </div>
+
+                        <div class="customer-actions" id="cc-customer-actions">
+                            <button type="button" id="btn-cc-allow" class="btn-allow" onclick="answerCC(true)">🟢
+                                許可（利用OKニャ！）</button>
+                            <button type="button" id="btn-cc-deny" class="btn-deny" onclick="answerCC(false)">🔴
+                                却下（違反・利用不可ニャ！）</button>
+                        </div>
+
+                        <div id="cc-case-feedback" class="cc-case-feedback"></div>
+                        <div class="cc-case-next-row" id="cc-case-next-row" style="display:none;">
+                            <button type="button" id="btn-cc-next-case" class="btn-action"
+                                onclick="nextCCCustomer()">次の相談客へ進む ▶</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stage-footer">
+                    <div id="stage3-feedback" class="feedback-msg">🎯 MISSION ①（ND＋SA矛盾発見）と MISSION ②（相談3問正解）を両方クリアしよう！
+                    </div>
+                    <button type="button" id="stage3-next-btn" class="btn-success" onclick="goToStage(4)"
+                        style="display:none;">🎉 ROUND 4（没後70年＆隣接権）へ ▶</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 4: 没後70年＆著作隣接権二重ロック -->
+        <section id="screen-stage4" class="screen">
+            <div class="stage-container arcade-cabinet-frame">
+                <div class="stage-header">
+                    <div class="stage-tag">ROUND 4 / 6 // 時間バブル＆二重ロック解錠</div>
+                    <h2 class="stage-title">⏳ 没後70年タイムトラベラー＆著作隣接権「二重ロック」</h2>
+                    <p class="stage-desc">
+                        下の<strong>2つの実験ミッション（STEP 1 ＆ STEP 2）</strong>を達成するとクリア！原曲PD化と市販CDの隣接権ロックを体感せよ！
+                    </p>
+                </div>
+
+                <div class="stage-mission-bar">
+                    <div class="mission-pill" id="s4-mission-1">
+                        <span class="mission-icon">⬜</span>
+                        <span><strong>MISSION ①：</strong>スライダーを「2060年」以降へ進め、手塚治虫（没1989年）が金色PDになる瞬間を確認！</span>
+                    </div>
+                    <div class="mission-pill" id="s4-mission-2">
+                        <span class="mission-icon">⬜</span>
+                        <span><strong>MISSION ②：</strong>下の「自分でピアノ生録音」スイッチをONにして、第2ロック（著作隣接権）を解錠！</span>
+                    </div>
+                </div>
+
+                <div class="stage4-workspace">
+                    <div class="timeline-control-card" id="s4-step1-card">
+                        <div class="step-ribbon">STEP 1：タイムスライダーを2060年以降へ動かして手塚治虫カードを黄金PDにせよ！</div>
+                        <div class="year-display">
+                            <span class="year-label">現在の観測西暦:</span>
+                            <strong class="year-val" id="timeline-year-text">2026年（現在）</strong>
+                        </div>
+                        <input type="range" id="timeline-slider" class="guide-glow" min="1910" max="2070" value="2026"
+                            step="1" oninput="onTimelineChange(this.value)">
+                        <div class="timeline-marks">
+                            <span>1910年</span>
+                            <span>1950年</span>
+                            <span>1987年</span>
+                            <span class="mark-current">2026年（現在）</span>
+                            <span class="mark-target">🎯 2060年（手塚PD）</span>
+                            <span>2070年</span>
+                        </div>
+                        <p class="timeline-note">※日本の現行法「死後70年（暦年主義：没年の翌年から70年間保護）」で換算したシミュレーションです。</p>
+                    </div>
+
+                    <div class="author-grid" id="author-cards-grid"></div>
+
+                    <div class="neighbor-rights-card" id="s4-step2-card">
+                        <div class="step-ribbon step-ribbon-gold">STEP 2：市販CDは第2ロックが赤く施錠中！スイッチONで二重解錠せよ！</div>
+                        <div class="neighbor-header">
+                            <h4>🎼 【共通テスト超頻出】クラシック音楽の「二重ロック」ブース</h4>
+                            <span class="neighbor-tag">ベートーヴェン『交響曲第5番 運命』</span>
+                        </div>
+                        <p class="neighbor-desc">
+                            ベートーヴェン（没1827年）の原曲著作権は消滅済み！でも、<strong>「2020年録音の市販オーケストラCD音源」</strong>は自由に使えるかニャ？
+                        </p>
+
+                        <div class="dual-locks-container">
+                            <div class="lock-box unlocked">
+                                <span class="lock-icon">🔓</span>
+                                <div class="lock-info">
+                                    <strong>第1ロック：作曲者の著作権</strong>
+                                    <small>没1827年 ➔ 70年経過済み（完全パブリックドメイン！）</small>
+                                </div>
+                                <span class="lock-status-badge status-ok">完全解放！</span>
+                            </div>
+
+                            <div class="lock-box locked" id="lock-neighbor-box">
+                                <span class="lock-icon" id="lock-neighbor-icon">🔒</span>
+                                <div class="lock-info">
+                                    <strong>第2ロック：演奏家・レコード製作者の著作隣接権</strong>
+                                    <small id="lock-neighbor-desc">2020年CD録音 ➔ 発行から70年保護（2090年まで保護中！）</small>
+                                </div>
+                                <span class="lock-status-badge status-ng" id="lock-neighbor-badge">無断利用NG！</span>
+                            </div>
+                        </div>
+
+                        <div class="piano-solve-box guide-glow" id="piano-solve-box">
+                            <label class="solve-switch-row">
+                                <input type="checkbox" id="sw-piano-self" onchange="togglePianoSelf(this.checked)">
+                                <span class="toggle-slider"></span>
+                                <div class="solve-switch-text">
+                                    <strong>🎹 ここをタップ！「自分でピアノを弾いて生録音した音源」に切り替え！</strong>
+                                    <small>実演家＝自分自身になるため、第2ロック（著作隣接権）も即時アンロック！</small>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stage-footer">
+                    <div id="stage4-feedback" class="feedback-msg">🎯 進捗 (0 / 2)：MISSION ①（2060年以降）と MISSION
+                        ②（ピアノ生録音ON）を達成しよう！</div>
+                    <button type="button" id="stage4-next-btn" class="btn-success" onclick="goToStage(5)"
+                        style="display:none;">🎉 ROUND 5（生成AIと著作権）へ ▶</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 5: 生成AIと著作権法第30条の4 -->
+        <section id="screen-stage5" class="screen">
+            <div class="stage-container arcade-cabinet-frame">
+                <div class="stage-header">
+                    <div class="stage-tag">ROUND 5 / 6 // 最新トレンド3連続ジャッジ</div>
+                    <h2 class="stage-title">🤖 生成AIと著作権ラボ 〜学習・類似性・依拠性バブル判定〜</h2>
+                    <p class="stage-desc">
+                        共通テスト・定期考査最頻出！<strong>「AI学習（第30条の4）」「類似性・依拠性」「AI生成物の著作権」</strong>の3大論点を連続正解せよ！
+                    </p>
+                </div>
+
+                <div class="stage6-workspace">
+                    <div class="ai-case-card">
+                        <div class="ai-case-header">
+                            <span class="ai-step-indicator">CASE <span id="ai-case-num">1</span> / 3</span>
+                            <h3 id="ai-case-title">🔍 AI開発・学習段階の鑑定</h3>
+                        </div>
+
+                        <div class="ai-prompt-console">
+                            <div class="console-label">💻 AIシステム稼働ログ</div>
+                            <div class="console-body" id="ai-case-desc"></div>
+                        </div>
+
+                        <div class="ai-question-box">
+                            <h4 id="ai-case-question"></h4>
+                            <div class="ai-choices-grid" id="ai-choices-grid"></div>
+                        </div>
+                    </div>
+
+                    <div class="ai-intel-panel">
+                        <div class="ai-intel-header">
+                            <h4>📘 文化庁「AIと著作権」3大チェックポイント</h4>
+                        </div>
+                        <ul class="ai-law-points">
+                            <li>
+                                <strong>① 開発・学習段階（第30条の4）:</strong>
+                                鑑賞目的ではなくAIの情報解析用として利用する場合、原則として許諾なく利用可能！
+                            </li>
+                            <li>
+                                <strong>② 生成・利用段階（依拠性と類似性）:</strong>
+                                出力画像が既存作品と「類似」し、元ネタに「依拠」していれば通常の著作権侵害（違法）！
+                            </li>
+                            <li>
+                                <strong>③ AI生成物自体の著作権:</strong>
+                                簡単な指示文だけでは「人間の創作的寄与」がないため著作権は発生しない！
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="stage-footer">
+                    <div id="stage5-feedback" class="feedback-msg">バブル選択肢を選んでAI知財判定を下すニャ！</div>
+                    <button type="button" id="stage5-case-next-btn" class="btn-action" onclick="advanceAICase()"
+                        style="display:none;">次のAIケースへ進む ▶</button>
+                    <button type="button" id="stage5-next-btn" class="btn-success" onclick="goToStage(6)"
+                        style="display:none;">🎓 FINAL BOSS（知財昇進試験8問）へ ▶</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 6: FINAL EXAM 共通テスト実戦・六法知財マスター昇進試験（おじゃまバブル8連消しゲージ付き！） -->
+        <section id="screen-stage6" class="screen">
+            <div class="stage-container arcade-cabinet-frame">
+                <div class="stage-header">
+                    <div class="stage-tag">FINAL BOSS // おじゃまパクリ玉8連消し試験</div>
+                    <h2 class="stage-title">🎓 共通テスト実戦・六法知財マスター昇進試験</h2>
+                    <p class="stage-desc" id="exam-mode-desc">
+                        第1章（p.12〜p.17）の全範囲から共通テスト型の引っかけ8問を出題！正解でおじゃまパクリ玉を全消しせよ！（誤答のみ再特訓OK）
+                    </p>
+                </div>
+
+                <!-- パズルボブル風 おじゃまパクリバブル8個消しゲージ -->
+                <div class="exam-bubble-rack" id="exam-bubble-rack" aria-label="残り問題バブル"></div>
+
+                <div id="exam-question-area">
+                    <div class="exam-progress-bar">
+                        <span id="exam-progress-text">第 1 問 / 全 8 問</span>
+                        <span id="exam-score-text">今回正解：0 / 8</span>
+                    </div>
+                    <div class="exam-q-card">
+                        <span class="exam-tag" id="exam-q-tag">Q1</span>
+                        <p class="exam-q-text" id="exam-q-text"></p>
+                        <div class="exam-opts-list" id="exam-q-opts"></div>
+                        <div id="exam-q-feedback" class="exam-feedback-box"></div>
+                        <div class="exam-next-row" id="exam-next-row" style="display:none;">
+                            <button type="button" id="btn-exam-next" class="btn-primary"
+                                onclick="nextExamQuestion()">次の問題へ →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="exam-summary-area" style="display:none;">
+                    <div class="exam-summary-box">
+                        <h3 id="exam-summary-title">採点完了！</h3>
+                        <p id="exam-summary-desc"></p>
+                        <div class="exam-summary-btns" id="exam-summary-btns"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 画面7: 全ブース制覇・知財鑑定マスター認定証 -->
+        <section id="screen-clear" class="screen">
+            <div class="clear-card arcade-cabinet-frame">
+                <div class="clear-badge">🏆 ALL CLEAR!! CONGRATULATIONS!!</div>
+                <div class="clear-hero-visual">
+                    <img src="./lab_master.jpg" alt="知財鑑定マスター猫" class="clear-cat-img">
+                </div>
+                <h2 class="clear-title">六法知財マスター認定！</h2>
+                <p class="clear-sub">第1章（p.12〜p.17）全6ラウンド＋昇進試験8問をパズル連鎖で完全制覇ニャ！</p>
+
+                <!-- アーケード総合スコアプレート -->
+                <div class="arcade-result-strip">
+                    <div class="res-box"><span class="res-lbl">FINAL SCORE</span><strong
+                            id="clear-final-score">000000</strong></div>
+                    <div class="res-box"><span class="res-lbl">MAX CHAIN</span><strong id="clear-max-chain">0
+                            CHAIN</strong></div>
+                    <div class="res-box"><span class="res-lbl">ARCADE RANK</span><strong id="clear-arcade-rank">RANK
+                            S</strong></div>
+                </div>
+
+                <!-- 6大ブース制覇スタンプカード -->
+                <div class="stamp-sheet">
+                    <div class="stamp-box">
+                        <span class="stamp-mark">🫧</span>
+                        <strong>1. 産業財産権</strong>
+                        <small>特許・実用・意匠・商標</small>
+                    </div>
+                    <div class="stamp-box">
+                        <span class="stamp-mark">⚖️</span>
+                        <strong>2. 引用・私的使用</strong>
+                        <small>主従関係＆30/35条</small>
+                    </div>
+                    <div class="stamp-box">
+                        <span class="stamp-mark">🎨</span>
+                        <strong>3. CCバブル</strong>
+                        <small>矛盾破裂＆相談判定</small>
+                    </div>
+                    <div class="stamp-box">
+                        <span class="stamp-mark">⏳</span>
+                        <strong>4. 没後70年・隣接権</strong>
+                        <small>原曲PD vs 音源ロック</small>
+                    </div>
+                    <div class="stamp-box">
+                        <span class="stamp-mark">🤖</span>
+                        <strong>5. 生成AIと著作権</strong>
+                        <small>30条の4＆依拠性判定</small>
+                    </div>
+                    <div class="stamp-box">
+                        <span class="stamp-mark">🎓</span>
+                        <strong>6. 昇進試験8問</strong>
+                        <small id="clear-exam-stamp">全8問コンプリート！</small>
+                    </div>
+                </div>
+
+                <!-- Google Classroom 提出用合言葉（現行文言厳守維持！） -->
+                <div class="passcode-card">
+                    <div class="passcode-header">
+                        <span>📋 Google Classroom 提出用合言葉（パスフレーズ）</span>
+                    </div>
+                    <div class="passcode-display">
+                        <span id="passcode-text">知財の盾とAI時代の公正引用で未来を拓くニャ</span>
+                        <button type="button" class="btn-copy" onclick="copyPasscode()">📋 コピー</button>
+                    </div>
+                    <div id="copy-msg" class="copy-alert">クリップボードにコピーしたニャ！課題に貼り付けて提出せよ！</div>
+                </div>
+
+                <div class="next-step-box">
+                    <div class="next-btn-group">
+                        <button type="button" class="btn-primary btn-large" onclick="jumpToStage(6)">🔁
+                            昇進試験8問にもう一度挑戦</button>
+                        <button type="button" class="btn-secondary btn-large" onclick="jumpToStage(1)">🔄 ROUND
+                            1からハイスコア更新</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="lab-footer">
+        BGM: 魔王魂
+    </footer>
+
+    <!-- 🚨 違法引用・炎上タイムライン・モーダル -->
+    <div id="modal-enjo" class="modal-backdrop" onclick="closeEnjoModal()">
+        <div class="modal-window enjo-window" onclick="event.stopPropagation()">
+            <div class="enjo-header">
+                <span class="enjo-fire-icon">🔥🚨🔥</span>
+                <h3>【GAME OVER級の大炎上】SNSでパクリレポートが晒されたニャ！！</h3>
+            </div>
+            <div class="enjo-feed">
+                <div class="tweet-card">
+                    <div class="tw-user">😈 ネット自警団 @troll_cat</div>
+                    <div class="tw-text">【悲報】高校生猫さん、他人の文献を丸コピペして自分のレポートとして提出しようとしてしまうww 出典もカギ括弧も無くて草 #パクリ #著作権侵害</div>
+                </div>
+                <div class="tweet-card">
+                    <div class="tw-user">⚖️ 著作権ポリス @copyright_police</div>
+                    <div class="tw-text">🚨 著作権法第32条違反を確認。主従関係が崩壊しており「引用」ではなく明らかな無断複製です。学校への通報対象となり得ます。</div>
+                </div>
+                <div class="tweet-card">
+                    <div class="tw-user">😱 担任の先生 @teacher_cat</div>
+                    <div class="tw-text">猫山くん……自分の言葉で考察を書かずに他人の文章を貼り付けるなんて……職員室に来なさい！</div>
+                </div>
+            </div>
+            <div class="enjo-footer">
+                <p>💡 <strong>教訓：</strong>「主従関係（自分の意見が主）」を守り、「カギ括弧」「出典」「必然性」「改変禁止」の4条件をすべて揃えるニャ！</p>
+                <button type="button" class="btn-action" onclick="closeEnjoModal()">😭 コンティニューして適法引用に直す！</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 知財虎の巻（図鑑）モーダル（全6タブ・p.17肖像権＆パブリシティ権追加！） -->
+    <div id="modal-tora" class="modal-backdrop" onclick="closeToraModal(event)">
+        <div class="modal-window tora-window" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3>📘 六法ニャンコの知財虎の巻（p.12〜p.17完全図鑑）</h3>
+                <button type="button" class="btn-close" onclick="closeToraModal()">✖</button>
+            </div>
+            <div class="tora-tabs">
+                <button type="button" class="tora-tab active" onclick="switchToraTab(1)">1. 4大産業財産権</button>
+                <button type="button" class="tora-tab" onclick="switchToraTab(2)">2. 引用＆私的/学校</button>
+                <button type="button" class="tora-tab" onclick="switchToraTab(3)">3. CCライセンス</button>
+                <button type="button" class="tora-tab" onclick="switchToraTab(4)">4. 著作権・隣接権</button>
+                <button type="button" class="tora-tab" onclick="switchToraTab(5)">5. 生成AIと著作権</button>
+                <button type="button" class="tora-tab" onclick="switchToraTab(6)">6. 肖像権・パブリシティ権</button>
+            </div>
+            <div class="tora-content" id="tora-content-body"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeToraModal()">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- オーディオコンポーネント（preload="none" で初期OFF時の無駄通信ゼロ） -->
+    <audio id="bgm-title" loop src="./bgm_title.mp3" preload="none"></audio>
+    <audio id="bgm-main" loop src="./bgm_main.mp3" preload="none"></audio>
+
+    <script src="./lego-ui.js"></script>
+    <script src="./lego-suite.js"></script>
+    <script src="./main.js?v=ip_puzzle_4.0"></script>
+    <script src="./suite_exam.js"></script>
+</body>
+
+</html>

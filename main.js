@@ -1393,6 +1393,127 @@ function startExam(retryOnly = false) {
     renderExamQ();
 }
 
+function buildExamVisual(qIdx) {
+    if (qIdx === 0) {
+        return `<svg viewBox="0 0 540 112" role="img" aria-label="産業財産権4分野マップ">
+            <text x="14" y="18" font-size="11.5" font-weight="900" fill="#BAE6FD">産業財産権（特許庁へ出願・登録）4分野</text>
+            <rect x="12" y="28" width="122" height="72" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+            <text x="73" y="52" font-size="12" font-weight="900" fill="#7DD3FC" text-anchor="middle">高度な発明</text>
+            <text x="73" y="72" font-size="10.5" fill="#CBD5E1" text-anchor="middle">保護期間：20年</text>
+            <text x="73" y="89" font-size="10" fill="#94A3B8" text-anchor="middle">技術アイデア</text>
+            <rect x="143" y="28" width="122" height="72" rx="8" fill="#1E293B" stroke="#22C55E" stroke-width="1.8"/>
+            <text x="204" y="52" font-size="12" font-weight="900" fill="#86EFAC" text-anchor="middle">小規模な考案</text>
+            <text x="204" y="72" font-size="10.5" fill="#CBD5E1" text-anchor="middle">保護期間：10年</text>
+            <text x="204" y="89" font-size="10" fill="#94A3B8" text-anchor="middle">物品の形状・構造</text>
+            <rect x="274" y="28" width="122" height="72" rx="8" fill="#0A145A" stroke="#FACC15" stroke-width="2"/>
+            <text x="335" y="52" font-size="12" font-weight="900" fill="#FEF08A" text-anchor="middle">外観デザイン</text>
+            <text x="335" y="72" font-size="10.5" fill="#FDE68A" text-anchor="middle">[ ? 権 ]</text>
+            <text x="335" y="89" font-size="10" fill="#BAE6FD" text-anchor="middle">保護期間：25年</text>
+            <rect x="405" y="28" width="123" height="72" rx="8" fill="#4A044E" stroke="#F472B6" stroke-width="2"/>
+            <text x="466" y="52" font-size="12" font-weight="900" fill="#F9A8D4" text-anchor="middle">ブランド・ロゴ</text>
+            <text x="466" y="72" font-size="10.5" fill="#FBCFE8" text-anchor="middle">[ ? 権 ]</text>
+            <text x="466" y="89" font-size="10" fill="#E2E8F0" text-anchor="middle">10年(更新可)</text>
+        </svg>`;
+    }
+    if (qIdx === 1) {
+        return `<svg viewBox="0 0 540 108" role="img" aria-label="著作権発生と2つの権利構造図">
+            <rect x="14" y="16" width="150" height="36" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+            <text x="89" y="39" font-size="11.5" font-weight="900" fill="#FFFFFF" text-anchor="middle">作品を創作した瞬間</text>
+            <line x1="164" y1="34" x2="210" y2="34" stroke="#FACC15" stroke-width="2.5"/>
+            <polygon points="208,29 220,34 208,39" fill="#FACC15"/>
+            <text x="192" y="24" font-size="10" font-weight="800" fill="#FEF08A" text-anchor="middle">発生？</text>
+            <rect x="222" y="12" width="144" height="44" rx="8" fill="#064E3B" stroke="#22C55E" stroke-width="1.8"/>
+            <text x="294" y="31" font-size="11.5" font-weight="900" fill="#86EFAC" text-anchor="middle">著作権（財産権）</text>
+            <text x="294" y="48" font-size="10" fill="#E2E8F0" text-anchor="middle">複製・公開などの経済権</text>
+            <rect x="378" y="12" width="148" height="44" rx="8" fill="#7C2D12" stroke="#FDBA74" stroke-width="1.8"/>
+            <text x="452" y="31" font-size="11.5" font-weight="900" fill="#FFEDD5" text-anchor="middle">著作者人格権</text>
+            <text x="452" y="48" font-size="10" fill="#FED7AA" text-anchor="middle">公表・氏名表示・同一性</text>
+            <rect x="14" y="68" width="512" height="28" rx="6" fill="#0F172A" stroke="#64748B" stroke-width="1.2"/>
+            <text x="270" y="86" font-size="10.5" font-weight="800" fill="#BAE6FD" text-anchor="middle">比較ポイント：出願手続きの要否 ／ 他人への譲渡の可否</text>
+        </svg>`;
+    }
+    if (qIdx === 2) {
+        return `<svg viewBox="0 0 540 94" role="img" aria-label="著作権保護期間のタイムライン図">
+            <text x="16" y="20" font-size="11.5" font-weight="900" fill="#BAE6FD">日本の個人著作者による一般著作物のタイムライン</text>
+            <rect x="20" y="36" width="120" height="32" rx="6" fill="#1E3A8A" stroke="#38BDF8" stroke-width="1.8"/>
+            <text x="80" y="56" font-size="11" font-weight="900" fill="#FFFFFF" text-anchor="middle">創作〜生存中</text>
+            <line x1="140" y1="52" x2="152" y2="52" stroke="#FACC15" stroke-width="3"/>
+            <rect x="152" y="36" width="176" height="32" rx="6" fill="#713F12" stroke="#FACC15" stroke-width="2" stroke-dasharray="5 3"/>
+            <text x="240" y="56" font-size="11.5" font-weight="900" fill="#FEF08A" text-anchor="middle">死後 [ ? ] 年間保護</text>
+            <line x1="328" y1="52" x2="342" y2="52" stroke="#22C55E" stroke-width="3"/>
+            <rect x="342" y="36" width="178" height="32" rx="6" fill="#052E16" stroke="#22C55E" stroke-width="2"/>
+            <text x="431" y="56" font-size="11" font-weight="900" fill="#86EFAC" text-anchor="middle">満了後：[ ? ]</text>
+            <text x="146" y="83" font-size="10" fill="#FDE68A" text-anchor="middle">著作者死去</text>
+        </svg>`;
+    }
+    if (qIdx === 3) {
+        return `<svg viewBox="0 0 540 106" role="img" aria-label="クラシック市販CDの二重ロック構造図">
+            <rect x="14" y="14" width="234" height="78" rx="8" fill="#052E16" stroke="#22C55E" stroke-width="1.8"/>
+            <text x="131" y="35" font-size="11.5" font-weight="900" fill="#86EFAC" text-anchor="middle">ロック①：原曲（作曲者）</text>
+            <text x="131" y="56" font-size="11" fill="#E2E8F0" text-anchor="middle">1827年没 → 保護期間満了</text>
+            <text x="131" y="76" font-size="11" font-weight="900" fill="#4ADE80" text-anchor="middle">🔓 解除済み</text>
+            <text x="270" y="59" font-size="18" font-weight="900" fill="#FACC15" text-anchor="middle">×</text>
+            <rect x="292" y="14" width="234" height="78" rx="8" fill="#450A0A" stroke="#FACC15" stroke-width="2"/>
+            <text x="409" y="35" font-size="11.5" font-weight="900" fill="#FEF08A" text-anchor="middle">ロック②：市販CD（2020年録音）</text>
+            <text x="409" y="56" font-size="11" fill="#FED7AA" text-anchor="middle">演奏家・レコード製作者の権利</text>
+            <text x="409" y="76" font-size="11" font-weight="900" fill="#FCA5A5" text-anchor="middle">🔒 有効 or 消滅？</text>
+        </svg>`;
+    }
+    if (qIdx === 4) {
+        return `<svg viewBox="0 0 540 100" role="img" aria-label="レポート引用の主従バランス比較図">
+            <text x="14" y="20" font-size="11.5" font-weight="900" fill="#BAE6FD">レポート内の「自分の文章」と「引用部分」の割合比較</text>
+            <text x="14" y="45" font-size="11" font-weight="800" fill="#E2E8F0">パターンA</text>
+            <rect x="88" y="31" width="336" height="20" fill="#22D3EE" stroke="#FFF" stroke-width="1.2"/>
+            <text x="256" y="45" font-size="10.5" font-weight="900" fill="#03060C" text-anchor="middle">自分の文章 (80%・主)</text>
+            <rect x="424" y="31" width="84" height="20" fill="#F472B6" stroke="#FFF" stroke-width="1.2"/>
+            <text x="466" y="45" font-size="9.5" font-weight="900" fill="#03060C" text-anchor="middle">引用(20%)</text>
+            <text x="14" y="79" font-size="11" font-weight="800" fill="#E2E8F0">パターンB</text>
+            <rect x="88" y="65" width="84" height="20" fill="#22D3EE" stroke="#FFF" stroke-width="1.2"/>
+            <text x="130" y="79" font-size="9.5" font-weight="900" fill="#03060C" text-anchor="middle">自文(20%)</text>
+            <rect x="172" y="65" width="336" height="20" fill="#F472B6" stroke="#FFF" stroke-width="1.2"/>
+            <text x="340" y="79" font-size="10.5" font-weight="900" fill="#03060C" text-anchor="middle">他人の文章の引用 (80%・主)</text>
+        </svg>`;
+    }
+    if (qIdx === 5) {
+        return `<svg viewBox="0 0 540 104" role="img" aria-label="著作権制限規定の利用範囲比較図">
+            <text x="14" y="18" font-size="11" font-weight="900" fill="#BAE6FD">利用範囲の広さ比較（私的使用・学校教育規定の境界）</text>
+            <rect x="14" y="28" width="122" height="62" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.6"/>
+            <text x="75" y="54" font-size="11" font-weight="900" fill="#7DD3FC" text-anchor="middle">自分・家族</text>
+            <text x="75" y="74" font-size="9.5" fill="#CBD5E1" text-anchor="middle">私的CD取り込み</text>
+            <rect x="144" y="28" width="122" height="62" rx="8" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+            <text x="205" y="54" font-size="11" font-weight="900" fill="#86EFAC" text-anchor="middle">学校(非営利)</text>
+            <text x="205" y="74" font-size="9.5" fill="#CBD5E1" text-anchor="middle">授業プリント配布</text>
+            <rect x="274" y="28" width="122" height="62" rx="8" fill="#1E293B" stroke="#FACC15" stroke-width="1.6"/>
+            <text x="335" y="54" font-size="11" font-weight="900" fill="#FEF08A" text-anchor="middle">クラス鍵垢SNS</text>
+            <text x="335" y="74" font-size="9.5" fill="#CBD5E1" text-anchor="middle">ネット上へ投稿</text>
+            <rect x="404" y="28" width="122" height="62" rx="8" fill="#1E293B" stroke="#F472B6" stroke-width="1.6"/>
+            <text x="465" y="54" font-size="11" font-weight="900" fill="#F9A8D4" text-anchor="middle">営利の学習塾</text>
+            <text x="465" y="74" font-size="9.5" fill="#CBD5E1" text-anchor="middle">参考書コピー配布</text>
+        </svg>`;
+    }
+    if (qIdx === 6) {
+        return `<table>
+            <thead><tr><th>記号</th><th>意味</th><th>著作者が提示した希望条件</th></tr></thead>
+            <tbody>
+                <tr><td><strong>BY</strong></td><td>表示</td><td>作者名を表示する → 希望あり？</td></tr>
+                <tr><td><strong>NC</strong></td><td>非営利</td><td>営利目的(商用)は禁止 → 商用OK？</td></tr>
+                <tr><td><strong>ND</strong></td><td>改変禁止</td><td>改変NG → 色塗り改変OK？</td></tr>
+                <tr><td><strong>SA</strong></td><td>継承</td><td>改変物も同じ条件で公開 → 希望あり？</td></tr>
+            </tbody>
+        </table>`;
+    }
+    return `<svg viewBox="0 0 540 100" role="img" aria-label="生成AIの開発学習段階と生成利用段階フロー図">
+        <rect x="14" y="18" width="224" height="64" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+        <text x="126" y="42" font-size="12" font-weight="900" fill="#7DD3FC" text-anchor="middle">① AI開発・学習段階</text>
+        <text x="126" y="64" font-size="10.5" fill="#E2E8F0" text-anchor="middle">著作権法第30条の4（情報解析）</text>
+        <line x1="238" y1="50" x2="294" y2="50" stroke="#FACC15" stroke-width="3"/>
+        <polygon points="292,44 304,50 292,56" fill="#FACC15"/>
+        <rect x="304" y="18" width="222" height="64" rx="8" fill="#1E293B" stroke="#F472B6" stroke-width="1.8"/>
+        <text x="415" y="42" font-size="12" font-weight="900" fill="#F9A8D4" text-anchor="middle">② 生成・利用段階</text>
+        <text x="415" y="64" font-size="10.5" fill="#E2E8F0" text-anchor="middle">既存作品との 類似性 × 依拠性</text>
+    </svg>`;
+}
+
 function renderExamQ() {
     const qIdx = examState.queue[examState.pos];
     const q = EXAM_QUESTIONS[qIdx];
@@ -1412,6 +1533,16 @@ function renderExamQ() {
     if (scoreEl) scoreEl.textContent = `今回正解：${examState.correctInRun} / ${examState.queue.length}`;
     if (tagEl) tagEl.textContent = `Q${qIdx + 1}：${q.tag}`;
     if (textEl) textEl.textContent = q.text;
+    if (textEl && textEl.parentNode) {
+        let visEl = document.getElementById('exam-q-visual');
+        if (!visEl) {
+            visEl = document.createElement('div');
+            visEl.id = 'exam-q-visual';
+            visEl.className = 'exam-q-visual';
+            textEl.insertAdjacentElement('afterend', visEl);
+        }
+        visEl.innerHTML = buildExamVisual(qIdx);
+    }
     if (fbEl) { fbEl.className = 'exam-feedback-box'; fbEl.innerHTML = ''; }
     if (nextRow) nextRow.style.display = 'none';
     if (!optsEl) return;
